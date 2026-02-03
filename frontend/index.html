@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>识字小报生成器</title>
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+  <!-- 背景装饰 -->
+  <div class="bg-decoration">
+    <div class="bg-circle bg-circle-1"></div>
+    <div class="bg-circle bg-circle-2"></div>
+    <div class="bg-circle bg-circle-3"></div>
+    <div class="bg-star bg-star-1">⭐</div>
+    <div class="bg-star bg-star-2">✨</div>
+    <div class="bg-star bg-star-3">🌟</div>
+  </div>
+
+  <div class="app-container">
+    <!-- 顶部标题栏 -->
+    <header class="app-header">
+      <div class="header-logo">
+        <span class="logo-mascot">🤖</span>
+        <h1 class="logo-title">识字小报生成器</h1>
+      </div>
+      <div class="header-badge">✨ 让学习更有趣</div>
+    </header>
+
+    <!-- 主内容区：左右分栏 -->
+    <div class="main-layout">
+      <!-- 左侧：功能区 -->
+      <aside class="function-panel">
+        <!-- 输入表单 -->
+        <div class="panel-card">
+          <div class="panel-header">
+            <span class="panel-icon">🎨</span>
+            <h2 class="panel-title">创建小报</h2>
+          </div>
+
+          <form id="newsletter-form" class="input-form">
+            <div class="form-group">
+              <label class="form-label">
+                <span class="label-tag">场景</span>
+                <span>主题是什么？</span>
+              </label>
+              <input
+                type="text"
+                id="theme"
+                name="theme"
+                class="form-input input-cute"
+                placeholder="比如：超市 🏪"
+                required
+                maxlength="50"
+              >
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">
+                <span class="label-tag">标题</span>
+                <span>给它起个名字</span>
+              </label>
+              <input
+                type="text"
+                id="title"
+                name="title"
+                class="form-input input-cute"
+                placeholder="比如：走进超市 📚"
+                required
+                maxlength="50"
+              >
+            </div>
+
+            <!-- 快速选择 -->
+            <div class="quick-select">
+              <span class="quick-label">🚀 快速开始</span>
+              <div class="quick-buttons">
+                <button class="quick-btn" data-theme="超市" data-title="走进超市">🏪 超市</button>
+                <button class="quick-btn" data-theme="医院" data-title="快乐医院">🏥 医院</button>
+                <button class="quick-btn" data-theme="公园" data-title="美丽的公园">🌳 公园</button>
+                <button class="quick-btn" data-theme="学校" data-title="我的学校">🏫 学校</button>
+                <button class="quick-btn" data-theme="图书馆" data-title="安静读书">📚 图书馆</button>
+                <button class="quick-btn" data-theme="动物园" data-title="动物朋友">🦁 动物园</button>
+                <button class="quick-btn" data-theme="水果店" data-title="水果王国">🍎 水果店</button>
+                <button class="quick-btn" data-theme="快餐店" data-title="美味快餐">🍔 快餐店</button>
+                <button class="quick-btn" data-theme="面包店" data-title="香甜面包">🍞 面包店</button>
+                <button class="quick-btn" data-theme="冰淇淋店" data-title="凉爽夏天">🍦 冰淇淋</button>
+                <button class="quick-btn" data-theme="玩具店" data-title="玩具乐园">🧸 玩具店</button>
+                <button class="quick-btn" data-theme="花店" data-title="鲜花盛开">🌸 花店</button>
+                <button class="quick-btn" data-theme="书店" data-title="书的海洋">📖 书店</button>
+                <button class="quick-btn" data-theme="服装店" data-title="漂亮衣服">👗 服装店</button>
+                <button class="quick-btn" data-theme="游乐场" data-title="快乐游玩">🎠 游乐场</button>
+                <button class="quick-btn" data-theme="海滩" data-title="阳光沙滩">🏖️ 海滩</button>
+                <button class="quick-btn" data-theme="森林" data-title="森林探险">🌲 森林</button>
+              </div>
+            </div>
+
+            <button type="submit" class="btn-generate" id="submit-btn">
+              <span class="btn-sparkle">✨</span>
+              <span>开始生成</span>
+              <span class="btn-sparkle">✨</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- 历史记录 -->
+        <div class="panel-card panel-history" id="history-card" style="display: none;">
+          <div class="panel-header">
+            <span class="panel-icon">📖</span>
+            <h2 class="panel-title">历史记录</h2>
+          </div>
+          <div id="history-list" class="history-list"></div>
+        </div>
+
+        <!-- API 配置 -->
+        <div class="panel-card panel-config">
+          <div class="panel-header">
+            <span class="panel-icon">⚙️</span>
+            <h2 class="panel-title">API 配置</h2>
+          </div>
+          <div class="config-form">
+            <div class="form-group">
+              <label class="form-label">
+                <span class="label-tag">KEY</span>
+                <span>Nano Banana API Key</span>
+              </label>
+              <input
+                type="password"
+                id="api-key-input"
+                class="form-input input-cute"
+                placeholder="请输入你的 API Key"
+              >
+              <button class="btn-save-key" id="save-api-key-btn">
+                <span>💾</span>
+                <span>保存</span>
+              </button>
+            </div>
+            <div class="config-status" id="api-key-status"></div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- 右侧：生成图片区 -->
+      <main class="result-panel">
+        <!-- 初始状态 -->
+        <div id="empty-state" class="empty-state">
+          <div class="empty-mascot">🎨</div>
+          <h3 class="empty-title">准备好开始创作了吗？</h3>
+          <p class="empty-hint">在左边选择主题和标题，点击"开始生成"<br>AI 就会为你制作专属的识字小报啦！</p>
+          <div class="empty-decoration">
+            <span class="deco-item">🌈</span>
+            <span class="deco-item">🎨</span>
+            <span class="deco-item">✏️</span>
+          </div>
+        </div>
+
+        <!-- 进度状态 -->
+        <div id="progress-state" class="progress-state" style="display: none;">
+          <div class="progress-mascot">🤖</div>
+          <h3 class="progress-title" id="progress-status">AI 正在创作中...</h3>
+
+          <div class="progress-ring">
+            <div class="progress-circle">
+              <svg class="progress-svg" viewBox="0 0 100 100">
+                <circle class="progress-bg" cx="50" cy="50" r="45"></circle>
+                <circle class="progress-bar-ring" id="progress-ring" cx="50" cy="50" r="45"></circle>
+              </svg>
+              <div class="progress-percent" id="progress-percent">0%</div>
+            </div>
+          </div>
+
+          <div class="progress-steps">
+            <div class="progress-step" data-step="prompt">
+              <span class="step-dot"></span>
+              <span class="step-label">准备词汇</span>
+            </div>
+            <div class="progress-step" data-step="image">
+              <span class="step-dot"></span>
+              <span class="step-label">绘制图片</span>
+            </div>
+            <div class="progress-step" data-step="complete">
+              <span class="step-dot"></span>
+              <span class="step-label">完成啦</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 结果状态 -->
+        <div id="result-state" class="result-state" style="display: none;">
+          <div class="result-header">
+            <div class="result-title-group">
+              <h3 class="result-title" id="result-title">识字小报</h3>
+              <span class="result-badge">✅ 完成</span>
+            </div>
+            <div class="result-actions">
+              <button class="action-btn action-primary" id="download-btn">
+                <span>⬇️</span>
+                <span>下载</span>
+              </button>
+              <button class="action-btn" id="new-task-btn">
+                <span>🔄</span>
+                <span>新建</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="result-content">
+            <div class="image-wrapper">
+              <img id="result-image" src="" alt="识字小报" class="result-image">
+            </div>
+
+            <div class="vocabulary-section">
+              <h4 class="vocabulary-heading">📚 本课词汇</h4>
+              <div id="vocabulary-list" class="vocabulary-grid"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 错误状态 -->
+        <div id="error-state" class="error-state" style="display: none;">
+          <div class="error-mascot">😢</div>
+          <h3 class="error-title">哎呀，出错了</h3>
+          <p class="error-message" id="error-message">生成失败了，请再试一次吧</p>
+          <div class="error-actions">
+            <button class="action-btn action-primary" id="retry-btn">
+              <span>🔄</span>
+              <span>重试</span>
+            </button>
+            <button class="action-btn" id="back-btn">
+              <span>🔙</span>
+              <span>返回</span>
+            </button>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/ui.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
