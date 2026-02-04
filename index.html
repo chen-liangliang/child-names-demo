@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>识字小报生成器</title>
+  <link rel="stylesheet" href="https://chen-liang-lian.gitee.io/names-pictures-2.3/style.css">
+  <style>
+    /* 内联样式 - 防止 CSS 加载问题 */
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      background: linear-gradient(135deg, #FFF9F5 0%, #FFF0ED 100%);
+      min-height: 100vh;
+    }
+    #loading {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(255, 255, 255, 0.95);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      flex-direction: column;
+      gap: 20px;
+    }
+    #loading h1 {
+      font-size: 1.5rem;
+      color: #FF6B6B;
+    }
+    #loading p {
+      color: #7F8C8D;
+    }
+    .spinner {
+      width: 50px;
+      height: 50px;
+      border: 4px solid #E8F0FE;
+      border-top-color: #FF6B6B;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    #app {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <!-- 加载提示 -->
+  <div id="loading">
+    <div class="spinner"></div>
+    <h1>识字小报生成器</h1>
+    <p>正在加载...</p>
+  </div>
+
+  <!-- 主应用 -->
+  <div id="app">
+    <!-- 背景装饰 -->
+    <div class="bg-decoration">
+      <div class="bg-circle bg-circle-1"></div>
+      <div class="bg-circle bg-circle-2"></div>
+      <div class="bg-circle bg-circle-3"></div>
+      <div class="bg-star bg-star-1">⭐</div>
+      <div class="bg-star bg-star-2">✨</div>
+      <div class="bg-star bg-star-3">🌟</div>
+    </div>
+
+    <div class="app-container">
+      <!-- 顶部标题栏 -->
+      <header class="app-header">
+        <div class="header-logo">
+          <span class="logo-mascot">🤖</span>
+          <h1 class="logo-title">识字小报生成器</h1>
+        </div>
+        <div class="header-badge">✨ 让学习更有趣</div>
+      </header>
+
+      <!-- 主内容区：左右分栏 -->
+      <div class="main-layout">
+        <!-- 左侧：功能区 -->
+        <aside class="function-panel">
+          <!-- API 配置 -->
+          <div class="panel-card panel-config">
+            <div class="panel-header">
+              <span class="panel-icon">🔑</span>
+              <h2 class="panel-title">API 配置</h2>
+            </div>
+            <div class="config-form">
+              <div class="form-group">
+                <label class="form-label">
+                  <span class="label-tag">KEY</span>
+                  <span>Nano Banana Pro API Key</span>
+                </label>
+                <input
+                  type="password"
+                  id="api-key-input"
+                  class="form-input input-cute"
+                  placeholder="请输入你的 API Key"
+                >
+                <button class="btn-save-key" id="save-api-key-btn">
+                  <span>💾</span>
+                  <span>保存</span>
+                </button>
+              </div>
+              <div class="config-status" id="api-key-status"></div>
+            </div>
+          </div>
+
+          <!-- 输入表单 -->
+          <div class="panel-card">
+            <div class="panel-header">
+              <span class="panel-icon">🎨</span>
+              <h2 class="panel-title">创建小报</h2>
+            </div>
+
+            <form id="newsletter-form" class="input-form">
+              <div class="form-group">
+                <label class="form-label">
+                  <span class="label-tag">场景</span>
+                  <span>主题是什么？</span>
+                </label>
+                <input
+                  type="text"
+                  id="theme"
+                  name="theme"
+                  class="form-input input-cute"
+                  placeholder="比如：超市 🏪"
+                  required
+                  maxlength="50"
+                >
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">
+                  <span class="label-tag">标题</span>
+                  <span>给它起个名字</span>
+                </label>
+                <input
+                  type="text"
+                  id="title"
+                  name="title"
+                  class="form-input input-cute"
+                  placeholder="比如：走进超市 📚"
+                  required
+                  maxlength="50"
+                >
+              </div>
+
+              <!-- 快速选择 -->
+              <div class="quick-select">
+                <span class="quick-label">🚀 快速开始</span>
+                <div class="quick-buttons">
+                  <button class="quick-btn" data-theme="超市" data-title="走进超市">🏪 超市</button>
+                  <button class="quick-btn" data-theme="医院" data-title="快乐医院">🏥 医院</button>
+                  <button class="quick-btn" data-theme="公园" data-title="美丽的公园">🌳 公园</button>
+                  <button class="quick-btn" data-theme="学校" data-title="我的学校">🏫 学校</button>
+                  <button class="quick-btn" data-theme="图书馆" data-title="安静读书">📚 图书馆</button>
+                  <button class="quick-btn" data-theme="动物园" data-title="动物朋友">🦁 动物园</button>
+                  <button class="quick-btn" data-theme="水果店" data-title="水果王国">🍎 水果店</button>
+                  <button class="quick-btn" data-theme="快餐店" data-title="美味快餐">🍔 快餐店</button>
+                  <button class="quick-btn" data-theme="面包店" data-title="香甜面包">🍞 面包店</button>
+                  <button class="quick-btn" data-theme="冰淇淋店" data-title="凉爽夏天">🍦 冰淇淋</button>
+                  <button class="quick-btn" data-theme="玩具店" data-title="玩具乐园">🧸 玩具店</button>
+                  <button class="quick-btn" data-theme="花店" data-title="鲜花盛开">🌸 花店</button>
+                  <button class="quick-btn" data-theme="书店" data-title="书的海洋">📖 书店</button>
+                  <button class="quick-btn" data-theme="服装店" data-title="漂亮衣服">👗 服装店</button>
+                  <button class="quick-btn" data-theme="游乐场" data-title="快乐游玩">🎠 游乐场</button>
+                  <button class="quick-btn" data-theme="海滩" data-title="阳光沙滩">🏖️ 海滩</button>
+                  <button class="quick-btn" data-theme="森林" data-title="森林探险">🌲 森林</button>
+                </div>
+              </div>
+
+              <button type="submit" class="btn-generate" id="submit-btn">
+                <span class="btn-sparkle">✨</span>
+                <span>开始生成</span>
+                <span class="btn-sparkle">✨</span>
+              </button>
+            </form>
+          </div>
+
+          <!-- 历史记录 -->
+          <div class="panel-card panel-history" id="history-card" style="display: none;">
+            <div class="panel-header">
+              <span class="panel-icon">📖</span>
+              <h2 class="panel-title">历史记录</h2>
+            </div>
+            <div id="history-list" class="history-list"></div>
+          </div>
+        </aside>
+
+        <!-- 右侧：生成图片区 -->
+        <main class="result-panel">
+          <!-- 初始状态 -->
+          <div id="empty-state" class="empty-state">
+            <div class="empty-mascot">🎨</div>
+            <h3 class="empty-title">准备好开始创作了吗？</h3>
+            <p class="empty-hint">在左边选择主题和标题，点击"开始生成"<br>AI 就会为你制作专属的识字小报啦！</p>
+            <p class="empty-hint" style="color: #FF6B6B; font-weight: 600;">⚠️ 需要先配置 Nano Banana Pro API Key</p>
+            <div class="empty-decoration">
+              <span class="deco-item">🌈</span>
+              <span class="deco-item">🎨</span>
+              <span class="deco-item">✏️</span>
+            </div>
+          </div>
+
+          <!-- 进度状态 -->
+          <div id="progress-state" class="progress-state" style="display: none;">
+            <div class="progress-mascot">🤖</div>
+            <h3 class="progress-title" id="progress-status">AI 正在创作中...</h3>
+
+            <div class="progress-ring">
+              <div class="progress-circle">
+                <svg class="progress-svg" viewBox="0 0 100 100">
+                  <circle class="progress-bg" cx="50" cy="50" r="45"></circle>
+                  <circle class="progress-bar-ring" id="progress-ring" cx="50" cy="50" r="45"></circle>
+                </svg>
+                <div class="progress-percent" id="progress-percent">0%</div>
+              </div>
+            </div>
+
+            <div class="progress-steps">
+              <div class="progress-step" data-step="prompt">
+                <span class="step-dot"></span>
+                <span class="step-label">准备词汇</span>
+              </div>
+              <div class="progress-step" data-step="image">
+                <span class="step-dot"></span>
+                <span class="step-label">绘制图片</span>
+              </div>
+              <div class="progress-step" data-step="complete">
+                <span class="step-dot"></span>
+                <span class="step-label">完成啦</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 结果状态 -->
+          <div id="result-state" class="result-state" style="display: none;">
+            <div class="result-header">
+              <div class="result-title-group">
+                <h3 class="result-title" id="result-title">识字小报</h3>
+                <span class="result-badge">✅ 完成</span>
+              </div>
+              <div class="result-actions">
+                <button class="action-btn action-primary" id="download-btn">
+                  <span>⬇️</span>
+                  <span>下载</span>
+                </button>
+                <button class="action-btn" id="new-task-btn">
+                  <span>🔄</span>
+                  <span>新建</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="result-content">
+              <div class="image-wrapper">
+                <img id="result-image" src="" alt="识字小报" class="result-image">
+              </div>
+
+              <div class="vocabulary-section">
+                <h4 class="vocabulary-heading">📚 本课词汇</h4>
+                <div id="vocabulary-list" class="vocabulary-grid"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 错误状态 -->
+          <div id="error-state" class="error-state" style="display: none;">
+            <div class="error-mascot">😢</div>
+            <h3 class="error-title">哎呀，出错了</h3>
+            <p class="error-message" id="error-message">生成失败了，请再试一次吧</p>
+            <div class="error-actions">
+              <button class="action-btn action-primary" id="retry-btn">
+                <span>🔄</span>
+                <span>重试</span>
+              </button>
+              <button class="action-btn" id="back-btn">
+                <span>🔙</span>
+                <span>返回</span>
+              </button>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ========================================
+    // 预设主题数据
+    // ========================================
+    const THEME_TEMPLATES = {
+      '超市': {
+        titles: ['走进超市', '快乐购物', '超市探险', '小小购物员'],
+        vocabulary: [
+          { word: '收银员', pinyin: 'shōu yín yuán', category: 'role' },
+          { word: '货架', pinyin: 'huò jià', category: 'facility' },
+          { word: '苹果', pinyin: 'píng guǒ', category: 'item' },
+          { word: '牛奶', pinyin: 'niú nǎi', category: 'item' },
+          { word: '面包', pinyin: 'miàn bāo', category: 'item' },
+          { word: '推车', pinyin: 'tuī chē', category: 'tool' },
+          { word: '入口', pinyin: 'rù kǒu', category: 'facility' },
+          { word: '出口', pinyin: 'chū kǒu', category: 'facility' },
+          { word: '价格', pinyin: 'jià gé', category: 'other' },
+          { word: '购物', pinyin: 'gòu wù', category: 'action' },
+        ],
+      },
+      '医院': {
+        titles: ['快乐医院', '医生阿姨', '看病不怕', '勇敢小患者'],
+        vocabulary: [
+          { word: '医生', pinyin: 'yī shēng', category: 'role' },
+          { word: '护士', pinyin: 'hù shi', category: 'role' },
+          { word: '听诊器', pinyin: 'tīng zhěn qì', category: 'tool' },
+          { word: '药', pinyin: 'yào', category: 'item' },
+          { word: '病床', pinyin: 'bìng chuáng', category: 'facility' },
+          { word: '挂号', pinyin: 'guà hào', category: 'action' },
+          { word: '体温计', pinyin: 'tǐ wēn jì', category: 'tool' },
+          { word: '打针', pinyin: 'dǎ zhēn', category: 'action' },
+          { word: '检查', pinyin: 'jiǎn chá', category: 'action' },
+          { word: '康复', pinyin: 'kāng fù', category: 'other' },
+        ],
+      },
+      '公园': {
+        titles: ['美丽的公园', '公园游玩', '快乐时光', '户外活动'],
+        vocabulary: [
+          { word: '树木', pinyin: 'shù mù', category: 'nature' },
+          { word: '草地', pinyin: 'cǎo dì', category: 'nature' },
+          { word: '滑梯', pinyin: 'huá tī', category: 'facility' },
+          { word: '秋千', pinyin: 'qiū qiān', category: 'facility' },
+          { word: '花朵', pinyin: 'huā duǒ', category: 'nature' },
+          { word: '小路', pinyin: 'xiǎo lù', category: 'facility' },
+          { word: '长椅', pinyin: 'cháng yǐ', category: 'facility' },
+          { word: '喷泉', pinyin: 'pēn quán', category: 'facility' },
+          { word: '玩耍', pinyin: 'wán shuǎ', category: 'action' },
+          { word: '阳光', pinyin: 'yáng guāng', category: 'nature' },
+        ],
+      },
+      '学校': {
+        titles: ['我的学校', '快乐上学', '认真学习', '校园生活'],
+        vocabulary: [
+          { word: '老师', pinyin: 'lǎo shī', category: 'role' },
+          { word: '学生', pinyin: 'xué shēng', category: 'role' },
+          { word: '黑板', pinyin: 'hēi bǎn', category: 'facility' },
+          { word: '课桌', pinyin: 'kè zhuō', category: 'facility' },
+          { word: '书本', pinyin: 'shū běn', category: 'item' },
+          { word: '铅笔', pinyin: 'qiān bǐ', category: 'tool' },
+          { word: '教室', pinyin: 'jiào shì', category: 'facility' },
+          { word: '操场', pinyin: 'cāo chǎng', category: 'facility' },
+          { word: '学习', pinyin: 'xué xí', category: 'action' },
+          { word: '知识', pinyin: 'zhī shi', category: 'other' },
+        ],
+      },
+      '图书馆': {
+        titles: ['图书馆里', '安静阅读', '书的海洋', '我爱读书'],
+        vocabulary: [
+          { word: '图书', pinyin: 'tú shū', category: 'item' },
+          { word: '书架', pinyin: 'shū jià', category: 'facility' },
+          { word: '阅读', pinyin: 'yuè dú', category: 'action' },
+          { word: '安静', pinyin: 'ān jìng', category: 'other' },
+          { word: '故事', pinyin: 'gù shi', category: 'other' },
+          { word: '书桌', pinyin: 'shū zhuō', category: 'facility' },
+          { word: '借书', pinyin: 'jiè shū', category: 'action' },
+          { word: '知识', pinyin: 'zhī shi', category: 'other' },
+        ],
+      },
+      '动物园': {
+        titles: ['动物朋友', '动物园游记', '可爱动物', '动物世界'],
+        vocabulary: [
+          { word: '熊猫', pinyin: 'xióng māo', category: 'animal' },
+          { word: '老虎', pinyin: 'lǎo hǔ', category: 'animal' },
+          { word: '狮子', pinyin: 'shī zi', category: 'animal' },
+          { word: '大象', pinyin: 'dà xiàng', category: 'animal' },
+          { word: '猴子', pinyin: 'hóu zi', category: 'animal' },
+          { word: '长颈鹿', pinyin: 'cháng jǐng lù', category: 'animal' },
+          { word: '笼子', pinyin: 'lóng zi', category: 'facility' },
+          { word: '观看', pinyin: 'guān kàn', category: 'action' },
+          { word: '动物', pinyin: 'dòng wù', category: 'other' },
+        ],
+      },
+      '水果店': {
+        titles: ['水果王国', '香甜水果', '水果店里', '好吃的水果'],
+        vocabulary: [
+          { word: '苹果', pinyin: 'píng guǒ', category: 'fruit' },
+          { word: '香蕉', pinyin: 'xiāng jiāo', category: 'fruit' },
+          { word: '橙子', pinyin: 'chéng zi', category: 'fruit' },
+          { word: '葡萄', pinyin: 'pú tao', category: 'fruit' },
+          { word: '西瓜', pinyin: 'xī guā', category: 'fruit' },
+          { word: '草莓', pinyin: 'cǎo méi', category: 'fruit' },
+          { word: '水果', pinyin: 'shuǐ guǒ', category: 'other' },
+          { word: '新鲜', pinyin: 'xīn xiān', category: 'other' },
+          { word: '美味', pinyin: 'měi wèi', category: 'other' },
+        ],
+      },
+      '快餐店': {
+        titles: ['汉堡薯条', '快餐店里', '美味快餐', '快乐用餐'],
+        vocabulary: [
+          { word: '汉堡', pinyin: 'hàn bǎo', category: 'food' },
+          { word: '薯条', pinyin: 'shǔ tiáo', category: 'food' },
+          { word: '可乐', pinyin: 'kě lè', category: 'drink' },
+          { word: '冰淇淋', pinyin: 'bīng qī lín', category: 'food' },
+          { word: '炸鸡', pinyin: 'zhá jī', category: 'food' },
+          { word: '服务员', pinyin: 'fú wù yuán', category: 'role' },
+          { word: '点餐', pinyin: 'diǎn cān', category: 'action' },
+          { word: '用餐', pinyin: 'yòng cān', category: 'action' },
+        ],
+      },
+      '面包店': {
+        titles: ['香甜面包', '面包店里', '美味蛋糕', '烘焙时间'],
+        vocabulary: [
+          { word: '面包', pinyin: 'miàn bāo', category: 'food' },
+          { word: '蛋糕', pinyin: 'dàn gāo', category: 'food' },
+          { word: '饼干', pinyin: 'bǐng gān', category: 'food' },
+          { word: '甜甜圈', pinyin: 'tián tián quān', category: 'food' },
+          { word: '面包师', pinyin: 'miàn bāo shī', category: 'role' },
+          { word: '烤箱', pinyin: 'kǎo xiāng', category: 'tool' },
+          { word: '香甜', pinyin: 'xiāng tián', category: 'other' },
+          { word: '美味', pinyin: 'měi wèi', category: 'other' },
+        ],
+      },
+      '冰淇淋店': {
+        titles: ['冰淇淋', '凉爽夏天', '美味冰淇淋', '冰凉'],
+        vocabulary: [
+          { word: '冰淇淋', pinyin: 'bīng qī lín', category: 'food' },
+          { word: '香草', pinyin: 'xiāng cǎo', category: 'flavor' },
+          { word: '巧克力', pinyin: 'qiǎo kè lì', category: 'flavor' },
+          { word: '草莓', pinyin: 'cǎo méi', category: 'flavor' },
+          { word: '凉爽', pinyin: 'liáng shuǎng', category: 'other' },
+          { word: '夏天', pinyin: 'xià tiān', category: 'season' },
+          { word: '美味', pinyin: 'měi wèi', category: 'other' },
+        ],
+      },
+      '玩具店': {
+        titles: ['玩具乐园', '玩具店里', '好玩玩具', '快乐玩具'],
+        vocabulary: [
+          { word: '积木', pinyin: 'jī mù', category: 'toy' },
+          { word: '娃娃', pinyin: 'wá wa', category: 'toy' },
+          { word: '汽车', pinyin: 'qì chē', category: 'toy' },
+          { word: '球', pinyin: 'qiú', category: 'toy' },
+          { word: '机器人', pinyin: 'jī qì rén', category: 'toy' },
+          { word: '玩具', pinyin: 'wán jù', category: 'other' },
+          { word: '可爱', pinyin: 'kě ài', category: 'other' },
+        ],
+      },
+      '花店': {
+        titles: ['鲜花盛开', '花店里', '美丽花朵', '花香'],
+        vocabulary: [
+          { word: '玫瑰', pinyin: 'méi guī', category: 'flower' },
+          { word: '百合', pinyin: 'bǎi hé', category: 'flower' },
+          { word: '向日葵', pinyin: 'xiàng rì kuí', category: 'flower' },
+          { word: '郁金香', pinyin: 'yù jīn xiāng', category: 'flower' },
+          { word: '康乃馨', pinyin: 'kāng nǎi xīn', category: 'flower' },
+          { word: '花朵', pinyin: 'huā duǒ', category: 'other' },
+          { word: '美丽', pinyin: 'měi lì', category: 'other' },
+        ],
+      },
+      '书店': {
+        titles: ['书的海洋', '我爱读书', '知识宝库', '阅读时光'],
+        vocabulary: [
+          { word: '书本', pinyin: 'shū běn', category: 'item' },
+          { word: '故事书', pinyin: 'gù shi shū', category: 'item' },
+          { word: '绘本', pinyin: 'huì běn', category: 'item' },
+          { word: '书架', pinyin: 'shū jià', category: 'facility' },
+          { word: '阅读', pinyin: 'yuè dú', category: 'action' },
+          { word: '知识', pinyin: 'zhī shi', category: 'other' },
+          { word: '学习', pinyin: 'xué xí', category: 'action' },
+        ],
+      },
+      '服装店': {
+        titles: ['漂亮衣服', '服装店里', '试穿衣服', '时尚搭配'],
+        vocabulary: [
+          { word: '衣服', pinyin: 'yī fu', category: 'clothing' },
+          { word: '裤子', pinyin: 'kù zi', category: 'clothing' },
+          { word: '裙子', pinyin: 'qún zi', category: 'clothing' },
+          { word: '鞋子', pinyin: 'xié zi', category: 'clothing' },
+          { word: '帽子', pinyin: 'mào zi', category: 'clothing' },
+          { word: '试穿', pinyin: 'shì chuān', category: 'action' },
+          { word: '漂亮', pinyin: 'piào liang', category: 'other' },
+          { word: '时尚', pinyin: 'shí shàng', category: 'other' },
+        ],
+      },
+      '游乐场': {
+        titles: ['快乐游乐场', '游乐设施', '好玩游乐场', '开心玩耍'],
+        vocabulary: [
+          { word: '滑梯', pinyin: 'huá tī', category: 'facility' },
+          { word: '秋千', pinyin: 'qiū qiān', category: 'facility' },
+          { word: '跷跷板', pinyin: 'qiāo qiāo bǎn', category: 'facility' },
+          { word: '旋转木马', pinyin: 'xuán zhuǎn mù mǎ', category: 'facility' },
+          { word: '摩天轮', pinyin: 'mó tiān lún', category: 'facility' },
+          { word: '玩耍', pinyin: 'wán shuǎ', category: 'action' },
+          { word: '开心', pinyin: 'kāi xīn', category: 'emotion' },
+        ],
+      },
+      '海滩': {
+        titles: ['阳光沙滩', '海边度假', '沙滩玩耍', '蓝色大海'],
+        vocabulary: [
+          { word: '沙滩', pinyin: 'shā tān', category: 'nature' },
+          { word: '海浪', pinyin: 'hǎi làng', category: 'nature' },
+          { word: '太阳', pinyin: 'tài yáng', category: 'nature' },
+          { word: '贝壳', pinyin: 'bèi ké', category: 'item' },
+          { word: '螃蟹', pinyin: 'páng xiè', category: 'animal' },
+          { word: '游泳', pinyin: 'yóu yǒng', category: 'action' },
+          { word: '玩沙', pinyin: 'wán shā', category: 'action' },
+          { word: '蓝色', pinyin: 'lán sè', category: 'color' },
+        ],
+      },
+      '森林': {
+        titles: ['森林探险', '森林里', '大树小草', '绿色世界'],
+        vocabulary: [
+          { word: '大树', pinyin: 'dà shù', category: 'plant' },
+          { word: '小草', pinyin: 'xiǎo cǎo', category: 'plant' },
+          { word: '蘑菇', pinyin: 'mó gu', category: 'plant' },
+          { word: '松鼠', pinyin: 'sōng shǔ', category: 'animal' },
+          { word: '兔子', pinyin: 'tù zi', category: 'animal' },
+          { word: '小鸟', pinyin: 'xiǎo niǎo', category: 'animal' },
+          { word: '自然', pinyin: 'zì rán', category: 'other' },
+        ],
+      },
+      'default': {
+        titles: ['识字小报', '快乐学习', '知识天地', '趣味学习'],
+        vocabulary: [
+          { word: '学习', pinyin: 'xué xí', category: 'action' },
+          { word: '知识', pinyin: 'zhī shi', category: 'other' },
+          { word: '快乐', pinyin: 'kuài lè', category: 'emotion' },
+          { word: '成长', pinyin: 'chéng zhǎng', category: 'action' },
+          { word: '探索', pinyin: 'tàn suǒ', category: 'action' },
+        ],
+      },
+    };
+
+    // ========================================
+    // 应用状态
+    // ========================================
+    const state = {
+      apiKey: localStorage.getItem('nano_banana_api_key') || '',
+      currentTaskId: null,
+      pollingTimer: null,
+      pollAttempts: 0,
+      lastTheme: '',
+      lastTitle: '',
+    };
+
+    // ========================================
+    // DOM 元素
+    // ========================================
+    const elements = {
+      loading: document.getElementById('loading'),
+      app: document.getElementById('app'),
+      apiKeyInput: document.getElementById('api-key-input'),
+      saveApiKeyBtn: document.getElementById('save-api-key-btn'),
+      apiKeyStatus: document.getElementById('api-key-status'),
+      form: document.getElementById('newsletter-form'),
+      themeInput: document.getElementById('theme'),
+      titleInput: document.getElementById('title'),
+      submitBtn: document.getElementById('submit-btn'),
+      quickBtns: document.querySelectorAll('.quick-btn'),
+      emptyState: document.getElementById('empty-state'),
+      progressState: document.getElementById('progress-state'),
+      resultState: document.getElementById('result-state'),
+      errorState: document.getElementById('error-state'),
+      progressStatus: document.getElementById('progress-status'),
+      progressRing: document.getElementById('progress-ring'),
+      progressPercent: document.getElementById('progress-percent'),
+      progressSteps: document.querySelectorAll('.progress-step'),
+      resultTitle: document.getElementById('result-title'),
+      resultImage: document.getElementById('result-image'),
+      downloadBtn: document.getElementById('download-btn'),
+      newTaskBtn: document.getElementById('new-task-btn'),
+      vocabularyList: document.getElementById('vocabulary-list'),
+      errorMessage: document.getElementById('error-message'),
+      retryBtn: document.getElementById('retry-btn'),
+      backBtn: document.getElementById('back-btn'),
+      historyCard: document.getElementById('history-card'),
+      historyList: document.getElementById('history-list'),
+    };
+
+    // ========================================
+    // Nano Banana Pro API 配置
+    // ========================================
+    const NANO_BANANA_API = {
+      createTaskUrl: 'https://api.kie.ai/api/v1/jobs/createTask',
+      queryTaskUrl: 'https://api.kie.ai/api/v1/jobs/recordInfo',
+      maxAttempts: 60,
+      pollInterval: 2000,
+    };
+
+    // ========================================
+    // UI 操作
+    // ========================================
+    function showState(stateName) {
+      const states = ['empty', 'progress', 'result', 'error'];
+      states.forEach(state => {
+        const element = elements[state + 'State'];
+        if (element) {
+          element.style.display = state === stateName ? 'flex' : 'none';
+        }
+      });
+    }
+
+    function updateProgress(percent, status) {
+      if (elements.progressPercent) {
+        elements.progressPercent.textContent = `${percent}%`;
+      }
+      if (elements.progressRing) {
+        const circumference = 283;
+        const offset = circumference - (percent / 100) * circumference;
+        elements.progressRing.style.strokeDashoffset = offset;
+      }
+      if (elements.progressStatus && status) {
+        elements.progressStatus.textContent = status;
+      }
+    }
+
+    function updateProgressStep(stepName) {
+      elements.progressSteps.forEach(step => {
+        const stepType = step.dataset.step;
+        step.classList.remove('active', 'completed');
+        if (stepType === stepName) {
+          step.classList.add('active');
+        } else if (
+          (stepName === 'image' && stepType === 'prompt') ||
+          (stepName === 'complete')
+        ) {
+          step.classList.add('completed');
+        }
+      });
+    }
+
+    function showResultData(data) {
+      if (elements.resultTitle) {
+        elements.resultTitle.textContent = data.title || '识字小报';
+      }
+      if (elements.resultImage && data.imageUrl) {
+        elements.resultImage.src = data.imageUrl;
+      }
+      if (elements.vocabularyList && data.vocabulary && data.vocabulary.length > 0) {
+        elements.vocabularyList.innerHTML = data.vocabulary.map(item => `
+          <div class="vocabulary-item">
+            <span class="vocabulary-pinyin">${item.pinyin || ''}</span>
+            <span class="vocabulary-word">${item.word || ''}</span>
+          </div>
+        `).join('');
+      }
+      if (elements.downloadBtn && data.imageUrl) {
+        elements.downloadBtn.onclick = () => {
+          const link = document.createElement('a');
+          link.href = data.imageUrl;
+          link.download = `识字小报-${data.theme || '未命名'}.png`;
+          link.click();
+        };
+      }
+      showState('result');
+    }
+
+    function getFormData() {
+      return {
+        theme: elements.themeInput?.value?.trim() || '',
+        title: elements.titleInput?.value?.trim() || '',
+      };
+    }
+
+    function setFormData(theme, title) {
+      if (elements.themeInput) {
+        elements.themeInput.value = theme || '';
+      }
+      if (elements.titleInput) {
+        elements.titleInput.value = title || '';
+      }
+    }
+
+    function resetForm() {
+      if (elements.form) {
+        elements.form.reset();
+      }
+    }
+
+    function setSubmitButtonDisabled(disabled) {
+      if (elements.submitBtn) {
+        elements.submitBtn.disabled = disabled;
+      }
+    }
+
+    function showError(message) {
+      showState('error');
+      if (elements.errorMessage) {
+        elements.errorMessage.textContent = message;
+      }
+    }
+
+    // ========================================
+    // API 调用
+    // ========================================
+    async function createImageTask(prompt, options = {}) {
+      const response = await fetch(NANO_BANANA_API.createTaskUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${state.apiKey}`,
+        },
+        body: JSON.stringify({
+          model: 'nano-banana-pro',
+          input: {
+            prompt,
+            image_input: options.image_input || [],
+            aspect_ratio: options.aspect_ratio || '3:4',
+            resolution: options.resolution || '2K',
+            output_format: options.output_format || 'png',
+          },
+        }),
+      });
+
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.msg || 'Failed to create task');
+      }
+
+      const result = await response.json();
+      return result.data.taskId;
+    }
+
+    async function queryTaskStatus(taskId) {
+      const response = await fetch(`${NANO_BANANA_API.queryTaskUrl}?taskId=${taskId}`, {
+        headers: {
+          'Authorization': `Bearer ${state.apiKey}`,
+        },
+      });
+
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.msg || 'Failed to query task');
+      }
+
+      const result = await response.json();
+      return result.data;
+    }
+
+    async function pollTask(taskId, onProgress) {
+      let attempts = 0;
+      while (attempts < NANO_BANANA_API.maxAttempts) {
+        attempts++;
+
+        try {
+          const taskData = await queryTaskStatus(taskId);
+
+          if (onProgress) {
+            onProgress({
+              attempts,
+              maxAttempts: NANO_BANANA_API.maxAttempts,
+              state: taskData.state,
+              progress: Math.min((attempts / 20) * 100, 95),
+            });
+          }
+
+          if (taskData.state === 'success') {
+            const resultJson = JSON.parse(taskData.resultJson);
+            return {
+              urls: resultJson.resultUrls || [],
+              costTime: taskData.costTime,
+            };
+          }
+
+          if (taskData.state === 'fail') {
+            throw new Error(taskData.failMsg || 'Task failed');
+          }
+
+          await sleep(NANO_BANANA_API.pollInterval);
+        } catch (error) {
+          if (attempts >= NANO_BANANA_API.maxAttempts) {
+            throw error;
+          }
+          await sleep(NANO_BANANA_API.pollInterval);
+        }
+      }
+
+      throw new Error('Task timeout');
+    }
+
+    function sleep(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    // ========================================
+    // 词汇生成（使用预设模板）
+    // ========================================
+    function getThemeTemplate(theme) {
+      return THEME_TEMPLATES[theme] || THEME_TEMPLATES['default'];
+    }
+
+    function generatePrompt(theme, title) {
+      const template = getThemeTemplate(theme);
+      const vocabulary = template.vocabulary || [];
+
+      // 按类别分组
+      const byCategory = {
+        role: vocabulary.filter(v => v.category === 'role'),
+        facility: vocabulary.filter(v => v.category === 'facility'),
+        item: vocabulary.filter(v => v.category === 'item'),
+        tool: vocabulary.filter(v => v.category === 'tool'),
+        action: vocabulary.filter(v => v.category === 'action'),
+        other: vocabulary.filter(v => !v.category || v.category === 'other'),
+      };
+
+      // 构建词汇列表文本
+      let vocabularyText = '\n\n# 三、必画物体与识字清单\n\n**请务必在画面中清晰绘制以下物体，并为其添加拼音标签：**\n\n';
+
+      if (byCategory.role.length > 0) {
+        vocabularyText += '**1. 核心角色：**\n';
+        vocabularyText += byCategory.role.map(v => `${v.pinyin} ${v.word}`).join(', ');
+        vocabularyText += '\n\n';
+      }
+
+      if (byCategory.facility.length > 0) {
+        vocabularyText += '**2. 场景设施：**\n';
+        vocabularyText += byCategory.facility.map(v => `${v.pinyin} ${v.word}`).join(', ');
+        vocabularyText += '\n\n';
+      }
+
+      if (byCategory.item.length > 0) {
+        vocabularyText += '**3. 常见物品：**\n';
+        vocabularyText += byCategory.item.map(v => `${v.pinyin} ${v.word}`).join(', ');
+        vocabularyText += '\n\n';
+      }
+
+      if (byCategory.tool.length > 0) {
+        vocabularyText += '**4. 工具用品：**\n';
+        vocabularyText += byCategory.tool.map(v => `${v.pinyin} ${v.word}`).join(', ');
+        vocabularyText += '\n\n';
+      }
+
+      if (byCategory.action.length > 0) {
+        vocabularyText += '**5. 相关动作：**\n';
+        vocabularyText += byCategory.action.map(v => `${v.pinyin} ${v.word}`).join(', ');
+        vocabularyText += '\n\n';
+      }
+
+      if (byCategory.other.length > 0) {
+        vocabularyText += '**6. 其他词汇：**\n';
+        vocabularyText += byCategory.other.map(v => `${v.pinyin} ${v.word}`).join(', ');
+        vocabularyText += '\n\n';
+      }
+
+      vocabularyText += `# 四、识字标注规则
+
+对上述清单中的每个物体，必须添加中文识字标签：
+* **格式**：两行制（第一行：拼音带声调，第二行：简体汉字）
+* **示例**：
+  第一行：shōu yín yuán
+  第二行：收银员
+* **样式**：彩色小贴纸风格，白底黑字，清晰可读
+* **排版**：标签靠近对应的物体，用引线连接，不遮挡主体
+* **要求**：所有词汇都必须有对应的拼音标签标注`;
+
+      // 完整提示词
+      return `请生成一张儿童识字小报《${theme}》，竖版 A4，学习小报版式，适合 5–9 岁孩子认字与看图识物。
+
+# 一、小报标题区（顶部）
+
+**顶部居中大标题**：《${title}》
+* **风格**：十字小报/儿童学习报感
+* **文本要求**：大字、醒目、卡通手写体、彩色描边
+* **装饰**：周围添加与 ${theme} 相关的贴纸风装饰，颜色鲜艳
+
+# 二、小报主体（中间主画面）
+
+画面中心是一幅 **卡通插画风的「${theme}」场景**：
+* **整体气氛**：明亮、温暖、积极
+* **构图**：物体边界清晰，方便对应文字，不要过于拥挤
+
+**场景分区与核心内容**
+1.  **核心区域 A（主要对象）**：表现 ${theme} 的核心活动。
+2.  **核心区域 B（配套设施）**：展示相关的工具或物品。
+3.  **核心区域 C（环境背景）**：体现环境特征。
+
+**主题人物**
+* **角色**：1 位可爱卡通人物（职业/身份：与 ${theme} 匹配）。
+* **动作**：正在进行与场景相关的自然互动。
+${vocabularyText}
+
+# 五、画风参数
+* **风格**：儿童绘本风 + 识字小报风
+* **色彩**：高饱和、明快、温暖 (High Saturation, Warm Tone)
+* **质量**：8k resolution, high detail, vector illustration style.`;
+    }
+
+    // ========================================
+    // 历史记录管理
+    // ========================================
+    function saveHistoryToLocalStorage() {
+      const historyItems = [];
+      elements.historyList.querySelectorAll('.history-item').forEach(item => {
+        const taskId = item.dataset.taskId;
+        const task = getStoredTaskData(taskId);
+        if (task) {
+          historyItems.push(task);
+        }
+      });
+
+      // 只保留最近 20 条
+      const limitedHistory = historyItems.slice(0, 20);
+      localStorage.setItem('literacyNewsletterHistory', JSON.stringify(limitedHistory));
+    }
+
+    function getStoredTaskData(taskId) {
+      const history = JSON.parse(localStorage.getItem('literacyNewsletterHistory') || '[]');
+      return history.find(t => t.id === taskId);
+    }
+
+    function updateStoredTaskData(task) {
+      let history = JSON.parse(localStorage.getItem('literacyNewsletterHistory') || '[]');
+      const existingIndex = history.findIndex(t => t.id === task.id);
+
+      if (existingIndex >= 0) {
+        history[existingIndex] = { ...history[existingIndex], ...task };
+      } else {
+        history.unshift(task);
+      }
+
+      // 只保留最近 20 条
+      history = history.slice(0, 20);
+      localStorage.setItem('literacyNewsletterHistory', JSON.stringify(history));
+    }
+
+    function loadHistoryFromLocalStorage() {
+      const history = JSON.parse(localStorage.getItem('literacyNewsletterHistory') || '[]');
+      if (history.length === 0) return;
+
+      if (elements.historyCard) {
+        elements.historyCard.style.display = 'block';
+      }
+
+      if (elements.historyList) {
+        elements.historyList.innerHTML = '';
+
+        history.slice(0, 10).forEach(task => {
+          const item = document.createElement('div');
+          item.className = 'history-item';
+          item.dataset.taskId = task.id;
+          item.innerHTML = `
+            <div class="history-item-info">
+              <div class="history-item-theme">${task.theme || '未命名'}</div>
+              <div class="history-item-title">${task.title || ''}</div>
+            </div>
+            <div class="history-item-status ${task.status}"></div>
+          `;
+
+          item.addEventListener('click', async () => {
+            if (task.status === 'completed' && task.imageUrl) {
+              showResultData(task);
+            }
+          });
+
+          elements.historyList.appendChild(item);
+        });
+      }
+    }
+
+    // ========================================
+    // 核心流程
+    // ========================================
+    async function handleFormSubmit(e) {
+      e.preventDefault();
+
+      const { theme, title } = getFormData();
+
+      if (!theme || !title) {
+        alert('请填写主题和标题');
+        return;
+      }
+
+      if (!state.apiKey) {
+        showState('empty');
+        showError('请先配置 Nano Banana Pro API Key');
+        return;
+      }
+
+      state.lastTheme = theme;
+      state.lastTitle = title;
+      setSubmitButtonDisabled(true);
+
+      try {
+        showState('progress');
+        updateProgress(5, '准备生成...');
+
+        // 生成提示词
+        const prompt = generatePrompt(theme, title);
+        updateProgress(10, '正在绘制图片...');
+        updateProgressStep('prompt');
+
+        // 创建图片生成任务
+        const taskId = await createImageTask(prompt, {
+          aspect_ratio: '3:4',
+          resolution: '2K',
+        });
+
+        state.currentTaskId = taskId;
+
+        // 添加到历史记录
+        updateStoredTaskData({
+          id: taskId,
+          theme,
+          title,
+          status: 'generating',
+          createdAt: new Date().toISOString(),
+        });
+        loadHistoryFromLocalStorage();
+
+        // 开始轮询
+        updateProgressStep('image');
+        await pollTask(taskId, (progress) => {
+          updateProgress(30 + (progress.progress * 0.65), '正在绘制图片...');
+        });
+
+        // 获取结果
+        const result = await queryTaskStatus(taskId);
+        const resultJson = JSON.parse(result.resultJson);
+        const imageUrl = resultJson.resultUrls?.[0];
+
+        const template = getThemeTemplate(theme);
+
+        updateStoredTaskData({
+          id: taskId,
+          theme,
+          title,
+          status: 'completed',
+          imageUrl: imageUrl,
+          vocabulary: template.vocabulary,
+          completedAt: new Date().toISOString(),
+        });
+
+        loadHistoryFromLocalStorage();
+        updateProgress(100, '完成！');
+        updateProgressStep('complete');
+
+        showResultData({
+          title,
+          imageUrl,
+          vocabulary: template.vocabulary,
+          theme,
+        });
+
+        setSubmitButtonDisabled(false);
+      } catch (error) {
+        console.error('[Error]', error);
+        showError(error.message || '生成失败，请重试');
+        setSubmitButtonDisabled(false);
+      }
+    }
+
+    async function pollTask(taskId, onProgress) {
+      let attempts = 0;
+      while (attempts < NANO_BANANA_API.maxAttempts) {
+        attempts++;
+
+        try {
+          const taskData = await queryTaskStatus(taskId);
+
+          if (onProgress) {
+            onProgress({
+              attempts,
+              maxAttempts: NANO_BANANA_API.maxAttempts,
+              state: taskData.state,
+              progress: Math.min((attempts / 20) * 100, 95),
+            });
+          }
+
+          if (taskData.state === 'success') {
+            const resultJson = JSON.parse(taskData.resultJson);
+            return {
+              urls: resultJson.resultUrls || [],
+              costTime: taskData.costTime,
+            };
+          }
+
+          if (taskData.state === 'fail') {
+            throw new Error(taskData.failMsg || 'Task failed');
+          }
+
+          await sleep(NANO_BANANA_API.pollInterval);
+        } catch (error) {
+          if (attempts >= NANO_BANANA_API.maxAttempts) {
+            throw error;
+          }
+          await sleep(NANO_BANANA_API.pollInterval);
+        }
+      }
+
+      throw new Error('Task timeout');
+    }
+
+    function handleSaveApiKey() {
+      const key = elements.apiKeyInput?.value?.trim();
+
+      if (!key) {
+        showApiKeyStatus('error', '请输入 API Key');
+        return;
+      }
+
+      // 验证格式
+      if (key.length < 20 || !/^[a-zA-Z0-9_-]+$/.test(key)) {
+        showApiKeyStatus('error', 'API Key 格式不正确');
+        return;
+      }
+
+      // 保存到 localStorage
+      localStorage.setItem('nano_banana_api_key', key);
+      state.apiKey = key;
+
+      // 更新显示为掩码格式
+      elements.apiKeyInput.value = key.substring(0, 8) + '...' + key.substring(key.length - 4);
+      elements.apiKeyInput.dataset.fullKey = key;
+
+      showApiKeyStatus('success', 'API Key 保存成功');
+    }
+
+    function loadApiKey() {
+      const savedKey = localStorage.getItem('nano_banana_api_key');
+      if (savedKey) {
+        state.apiKey = savedKey;
+        if (elements.apiKeyInput) {
+          elements.apiKeyInput.value = savedKey.substring(0, 8) + '...' + savedKey.substring(savedKey.length - 4);
+          elements.apiKeyInput.dataset.fullKey = savedKey;
+        }
+        if (elements.historyCard) {
+          elements.historyCard.style.display = 'none';
+        }
+      }
+    }
+
+    function showApiKeyStatus(type, message) {
+      const statusEl = elements.apiKeyStatus;
+      if (!statusEl) return;
+
+      statusEl.textContent = message;
+      statusEl.className = `config-status show ${type}`;
+
+      setTimeout(() => {
+        statusEl.classList.remove('show');
+      }, 3000);
+    }
+
+    // ========================================
+    // 初始化
+    // ========================================
+    function init() {
+      // 绑定快速选择按钮
+      elements.quickBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const theme = btn.dataset.theme;
+          const title = btn.dataset.title;
+          setFormData(theme, title);
+        });
+      });
+
+      // 绑定表单提交
+      if (elements.form) {
+        elements.form.addEventListener('submit', handleFormSubmit);
+      }
+
+      // 绑定保存 API Key 按钮
+      if (elements.saveApiKeyBtn) {
+        elements.saveApiKeyBtn.addEventListener('click', handleSaveApiKey);
+      }
+
+      // 绑定其他按钮
+      if (elements.newTaskBtn) {
+        elements.newTaskBtn.addEventListener('click', () => {
+          showState('empty');
+          resetForm();
+          updateProgress(0);
+        });
+      }
+
+      if (elements.retryBtn) {
+        elements.retryBtn.addEventListener('click', () => {
+          if (state.lastTheme && state.lastTitle) {
+            setFormData(state.lastTheme, state.lastTitle);
+          }
+          showState('empty');
+          updateProgress(0);
+        });
+      }
+
+      if (elements.backBtn) {
+        elements.backBtn.addEventListener('click', () => {
+          showState('empty');
+          updateProgress(0);
+        });
+      }
+
+      // 加载 API Key 和历史记录
+      loadApiKey();
+      loadHistoryFromLocalStorage();
+
+      // 检查 API Key 并显示状态
+      if (state.apiKey) {
+        showApiKeyStatus('success', 'API Key 已配置');
+      }
+
+      // 显示应用
+      elements.loading.style.display = 'none';
+      elements.app.style.display = 'block';
+    }
+
+    function showApiKeyStatus(type, message) {
+      const statusEl = elements.apiKeyStatus;
+      if (!statusEl) return;
+
+      statusEl.textContent = message;
+      statusEl.className = `config-status show ${type}`;
+
+      setTimeout(() => {
+        statusEl.classList.remove('show');
+      }, 3000);
+    }
+
+    // 添加 SVG 渐变定义
+    function initSVG() {
+      const svgNS = 'http://www.w3.org/2000/svg';
+      const defs = document.createElementNS(svgNS, 'defs');
+      defs.innerHTML = `
+        <linearGradient id="progressGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" style="stop-color:#FF6B6B" />
+          <stop offset="100%" style="stop-color:#F472B6" />
+        </linearGradient>
+      `;
+      document.body.appendChild(defs);
+    }
+
+    // 初始化
+    initSVG();
+    init();
+  </script>
+</body>
+</html>
